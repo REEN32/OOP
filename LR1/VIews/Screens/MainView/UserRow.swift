@@ -1,0 +1,72 @@
+struct UserRow: View {
+    @ObservedObject var user: User
+        
+    var onDelete: () -> Void
+    var onChangeAccess: () -> Void
+    var onChangeRole: (Int32) -> Void
+    
+    @State private var newRole: Int32? = nil
+    @State private var showDialog: Bool = false
+    
+    var body: some View {
+        VStack {
+            HStack {
+                VStack(alignment: .leading ,spacing: 5) {
+                    Text("\(user.firstName ?? "ErrorFirstName") \(user.lastName ?? "ErrorLastName")")
+                    Text("login: \(user.login ?? "ErrorLogin")")
+                    HStack {
+                        Text(user.rolName)
+                        Text(user.isApproved
+                             ? "Подтверждён"
+                             :  "Не подтверждён")
+                    }
+                }
+                
+                Spacer()
+                
+                VStack {
+                    HStack {
+                        Button {
+                            showDialog = true
+                        } label: {
+                            Text("Назначить роль")
+                                .font(.system(size: 10))
+                        }
+                        
+                        Button {
+                            onChangeAccess()
+                        } label: {
+                            Text("Изменить доступ")
+                                .font(.system(size: 10))
+                        }
+                    }
+                    
+                    Button(role: .destructive) {
+                        onDelete()
+                    } label: {
+                        Text("Удалить пользователя")
+                            .foregroundColor(.red)
+                    }
+                }
+            }
+            .padding()
+        }
+        .userListStyle()
+        .confirmationDialog("Назначение роли", isPresented: $showDialog, titleVisibility: .visible) {
+            Button {
+                onChangeRole(UserRole.manager.rawValue)
+            } label: {
+                Text("Менеджер")
+            }
+            Button {
+                onChangeRole(UserRole.client.rawValue)
+            } label: {
+                Text("Пользователь")
+            }
+        } message: {
+            Text("Выберите роль")
+        }
+    }
+    
+    
+}
