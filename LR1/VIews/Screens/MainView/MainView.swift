@@ -7,7 +7,6 @@ struct MainView: View {
     @StateObject private var viewModel = MainViewModel()
     
     @Binding var appState: AppState
-    
     var body: some View {
         ZStack {
             LinearGradient(colors: [.cyan, .blue], startPoint: .top, endPoint: .bottom)
@@ -28,7 +27,6 @@ struct MainView: View {
                                alignment: .topLeading)
                     }
                     .sideMenu(proxy: proxy)
-                    
                     VStack {
                         switch viewModel.menuScreen {
                         case .none:
@@ -69,12 +67,14 @@ struct MainView: View {
         ScrollView {
             VStack {
                 ForEach(users, id:\.self) { user in
-                    UserRow(user: user) {
-                        viewModel.deleteTapped(user)
-                    } onChangeAccess: {
-                        viewModel.changeAccessTapped(user)
-                    } onChangeRole: { newRole in
-                        viewModel.changeRoleTapped(user, role: newRole)
+                    if viewModel.actualyUser?.role ?? UserRole.client.rawValue <= user.role {
+                        UserRow(user: user, actualyUserRole: viewModel.actualyUser?.role ?? 1) {
+                            viewModel.deleteTapped(user)
+                        } onChangeAccess: {
+                            viewModel.changeAccessTapped(user)
+                        } onChangeRole: { newRole in
+                            viewModel.changeRoleTapped(user, role: newRole)
+                        }
                     }
                 }
             }
@@ -92,7 +92,7 @@ struct MainView: View {
         let userRole = UserRole(rawValue: role) ?? .client
         
         switch userRole {
-        case UserRole.admin:
+        case UserRole.admin, UserRole.manager:
             Button {
                 viewModel.menuScreen = .userList
             } label: {
@@ -100,14 +100,15 @@ struct MainView: View {
                     .font(.system(size: 10))
                     .frame(maxWidth: .infinity)
             }
-        case UserRole.manager:
-            Button {
-                viewModel.menuScreen = .userList
-            } label: {
-                Text("Список пользователей")
-                    .font(.system(size: 10))
-                    .frame(maxWidth: .infinity)
+            
+            if userRole == UserRole.admin {
+                
             }
+            
+            if userRole == UserRole.manager {
+                
+            }
+            
         case UserRole.client:
                 EmptyView()
         }

@@ -1,6 +1,7 @@
 struct UserRow: View {
     @ObservedObject var user: User
         
+    var actualyUserRole: Int32
     var onDelete: () -> Void
     var onChangeAccess: () -> Void
     var onChangeRole: (Int32) -> Void
@@ -24,30 +25,43 @@ struct UserRow: View {
                 
                 Spacer()
                 
-                VStack {
-                    HStack {
-                        Button {
-                            showDialog = true
-                        } label: {
-                            Text("Назначить роль")
-                                .font(.system(size: 10))
+                if actualyUserRole == UserRole.admin.rawValue {
+                    VStack {
+                        HStack {
+                            Button {
+                                showDialog = true
+                            } label: {
+                                Text("Назначить роль")
+                                    .font(.system(size: 10))
+                            }
+                            
+                            Button {
+                                onChangeAccess()
+                            } label: {
+                                Text("Изменить доступ")
+                                    .font(.system(size: 10))
+                            }
                         }
                         
+                        Button(role: .destructive) {
+                            onDelete()
+                        } label: {
+                            Text("Удалить пользователя")
+                                .foregroundColor(.red)
+                        }
+                    }
+                } else {
+                    VStack {
                         Button {
                             onChangeAccess()
                         } label: {
                             Text("Изменить доступ")
-                                .font(.system(size: 10))
+                                .font(.system(size: 16))
                         }
                     }
-                    
-                    Button(role: .destructive) {
-                        onDelete()
-                    } label: {
-                        Text("Удалить пользователя")
-                            .foregroundColor(.red)
-                    }
                 }
+                
+                
             }
             .padding()
         }

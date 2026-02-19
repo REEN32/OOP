@@ -22,6 +22,8 @@ class MainViewModel : ObservableObject {
            try UserManager.shared.changeAccess(user)
         } catch UserListExeption.changeAdmin {
             showError("Нельзя изменять администратора")
+        } catch UserListExeption.noAccessToChange {
+            showError("Нету доступа к изменению")
         } catch {
             print("Unexpected error: \(error)")
         }

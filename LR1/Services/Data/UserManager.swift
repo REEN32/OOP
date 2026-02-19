@@ -95,6 +95,7 @@ class UserManager {
     
     func changeAccess(_ user: User) throws {
         guard user.role != 0 else { throw UserListExeption.changeAdmin }
+        guard user.role != self.currentUser?.role else { throw UserListExeption.noAccessToChange } // ``````````
         user.isApproved.toggle()
         CoreDataManager.shared.save()
     }
