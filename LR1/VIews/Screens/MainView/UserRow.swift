@@ -65,7 +65,7 @@ struct UserRow: View {
             }
             .padding()
         }
-        .userListStyle()
+        .listStyle()
         .confirmationDialog("Назначение роли", isPresented: $showDialog, titleVisibility: .visible) {
             Button {
                 onChangeRole(UserRole.manager.rawValue)

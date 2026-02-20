@@ -4,7 +4,12 @@ struct MainView: View {
                      NSSortDescriptor(keyPath: \User.firstName, ascending: true)])
     private var users: FetchedResults<User>
     
+    @FetchRequest(sortDescriptors:
+                    [NSSortDescriptor(keyPath: \Bank.name, ascending: true)])
+    private var banks: FetchedResults<Bank>
+    
     @StateObject private var viewModel = MainViewModel()
+    @StateObject private var bankViewModel = BankViewModel()
     
     @Binding var appState: AppState
     var body: some View {
@@ -33,6 +38,12 @@ struct MainView: View {
                             EmptyView()
                         case .userList:
                             userListView()
+                        case .bankList:
+                            bankListView()
+                        case .addBack:
+                            AddBankWindow(onComplete: {
+                                viewModel.menuScreen = .bankList
+                            })
                         }
                     }
                 }
@@ -45,7 +56,7 @@ struct MainView: View {
             HStack {
                 Text("\(viewModel.actualyUser?.firstName ?? "German") \(viewModel.actualyUser?.lastName ?? "Miller")")
                     .font(.system(size: 16,
-                            weight: .bold))
+                                  weight: .bold))
                 Spacer()
                 Button(role: .destructive) {
                     appState = .login
@@ -57,7 +68,7 @@ struct MainView: View {
             }
             Text("(\(viewModel.actualyUser?.rolName ?? "No Role"))")
                 .font(.system(size: 10,
-                        weight: .regular))
+                              weight: .regular))
         }
         .padding()
     }
@@ -81,10 +92,10 @@ struct MainView: View {
             .padding()
         }
         .alert("Ошибка", isPresented: $viewModel.showErrorAlert) {
-                    Button("OK", role: .cancel) { }
-                } message: {
-                    Text(viewModel.errorMessage)
-                }
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text(viewModel.errorMessage)
+        }
     }
     
     @ViewBuilder
@@ -102,7 +113,13 @@ struct MainView: View {
             }
             
             if userRole == UserRole.admin {
-                
+                Button {
+                    viewModel.menuScreen = .bankList
+                } label: {
+                    Text("Банки")
+                        .font(.system(size: 10))
+                        .frame(maxWidth: .infinity)
+                }
             }
             
             if userRole == UserRole.manager {
@@ -110,10 +127,35 @@ struct MainView: View {
             }
             
         case UserRole.client:
-                EmptyView()
+            Button {
+                viewModel.menuScreen = .bankList
+            } label: {
+                Text("Банки")
+                    .font(.system(size: 10))
+                    .frame(maxWidth: .infinity)
+            }
         }
     }
     
+    @ViewBuilder
+    private func bankListView() -> some View {
+        ScrollView {
+            VStack {
+                if UserManager.shared.currentUser?.role == UserRole.admin.rawValue {
+                    Button {
+                        viewModel.menuScreen = .addBack
+                    } label: {
+                        Text("Добавить новый банк")
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                ForEach(banks, id:\.self) { bank in
+                    BankRow(bank: bank)
+                }
+            }
+            .padding()
+        }
+    }
     
 }
 
