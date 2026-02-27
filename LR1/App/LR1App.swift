@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Combine
 
 @main
 struct LR1App: App {
@@ -16,6 +17,8 @@ struct LR1App: App {
     @State private var currentScene: AppState = .login
     
     let coreDataManager = CoreDataManager.shared
+    
+    let timer = Timer.publish(every: 600, on: .main, in: .common).autoconnect()
 
     
     var body: some Scene {
@@ -32,6 +35,12 @@ struct LR1App: App {
                 }
             }
             .animation(.easeIn, value: currentScene)
+            .onReceive(timer) { _ in
+                BankManager.shared.refreshAllDepositPercent()
+            }
+            .onAppear {
+                BankManager.shared.refreshAllDepositPercent()
+            }
         }
     }
 }

@@ -25,8 +25,6 @@ struct LoginView: View {
                     }
                     .frame(maxWidth: 300)
                     Button {
-//                        print(UserManager.shared.getUsers())
-//                        CoreDataManager.shared.deleteAllCoreData()
                         loginTapped()
                     } label: {
                         Text("Войти")

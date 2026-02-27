@@ -6,24 +6,30 @@
         <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
         <attribute name="isOpen" optional="YES" attributeType="Boolean" usesScalarValueType="YES"/>
         <attribute name="number" optional="YES" attributeType="String"/>
-        <relationship name="bank" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Bank"/>
+        <relationship name="bank" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Bank" inverseName="accounts" inverseEntity="Bank"/>
+        <relationship name="incomingTransactions" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="Transaction" inverseName="toAccount" inverseEntity="Transaction"/>
+        <relationship name="outgoingTransactions" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="Transaction" inverseName="fromAccount" inverseEntity="Transaction"/>
         <relationship name="owner" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="User"/>
-        <relationship name="transactions" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Transaction"/>
     </entity>
     <entity name="Bank" representedClassName="Bank" syncable="YES" codeGenerationType="class">
         <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
         <attribute name="name" optional="YES" attributeType="String"/>
-        <relationship name="accounts" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Account"/>
-        <relationship name="deposits" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Deposit"/>
+        <relationship name="accounts" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="Account" inverseName="bank" inverseEntity="Account"/>
+        <relationship name="deposits" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="Deposit" inverseName="bank" inverseEntity="Deposit"/>
     </entity>
     <entity name="Deposit" representedClassName="Deposit" syncable="YES" codeGenerationType="class">
         <attribute name="balance" optional="YES" attributeType="Decimal" defaultValueString="0.0"/>
+        <attribute name="canDeposit" optional="YES" attributeType="Boolean" usesScalarValueType="YES"/>
         <attribute name="endDate" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
         <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
         <attribute name="interestRate" optional="YES" attributeType="Decimal" defaultValueString="0.0"/>
         <attribute name="isOpen" optional="YES" attributeType="Boolean" usesScalarValueType="YES"/>
+        <attribute name="lastPercentDate" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="number" optional="YES" attributeType="String"/>
         <attribute name="startDate" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
-        <relationship name="bank" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Bank"/>
+        <relationship name="bank" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Bank" inverseName="deposits" inverseEntity="Bank"/>
+        <relationship name="incomingTransactions" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="Transaction" inverseName="fromDeposit" inverseEntity="Transaction"/>
+        <relationship name="outgoingTransactions" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="Transaction" inverseName="toDeposit" inverseEntity="Transaction"/>
         <relationship name="owner" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="User"/>
     </entity>
     <entity name="Transaction" representedClassName="Transaction" syncable="YES" codeGenerationType="class">
@@ -31,10 +37,10 @@
         <attribute name="category" optional="YES" attributeType="String"/>
         <attribute name="date" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
         <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
-        <relationship name="fromAccount" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Account"/>
-        <relationship name="fromDeposit" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Deposit"/>
-        <relationship name="toAccount" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Account"/>
-        <relationship name="toDeposit" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Deposit"/>
+        <relationship name="fromAccount" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Account" inverseName="outgoingTransactions" inverseEntity="Account"/>
+        <relationship name="fromDeposit" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Deposit" inverseName="incomingTransactions" inverseEntity="Deposit"/>
+        <relationship name="toAccount" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Account" inverseName="incomingTransactions" inverseEntity="Account"/>
+        <relationship name="toDeposit" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Deposit" inverseName="outgoingTransactions" inverseEntity="Deposit"/>
     </entity>
     <entity name="User" representedClassName="User" syncable="YES" codeGenerationType="class">
         <attribute name="firstName" optional="YES" attributeType="String"/>

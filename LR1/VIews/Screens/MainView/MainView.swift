@@ -12,6 +12,7 @@ struct MainView: View {
     @StateObject private var bankViewModel = BankViewModel()
     
     @Binding var appState: AppState
+    
     var body: some View {
         ZStack {
             LinearGradient(colors: [.cyan, .blue], startPoint: .top, endPoint: .bottom)
@@ -44,10 +45,47 @@ struct MainView: View {
                             AddBankWindow(onComplete: {
                                 viewModel.menuScreen = .bankList
                             })
+                        case .personalAccount:
+                            if let bank = viewModel.selectedBank {
+                                PersonalBankAccauntWindow(bank: bank, viewModel: viewModel)
+                            }
+                        case .accountManagement(let account):
+                            AccountManagment(account: account, bankViewModel: bankViewModel, onClickCloseAccount: {
+                                bankViewModel.confirmDeleteAccount(account)
+                            }, onClickBack: {
+                                viewModel.menuScreen = .personalAccount
+                            })
+                        case .depositManagement(let deposit):
+                            DepositManagment(deposit: deposit, bankViewModel: bankViewModel, onClickCloseAccount: {
+                                bankViewModel.confirmDeleteDeposit(deposit)
+                            }, onClickBack: {
+                                viewModel.menuScreen = .personalAccount
+                            })
                         }
                     }
                 }
             }
+        }
+        .confirmationDialog(bankViewModel.isDeletedAccount ? "Вы точно хотите удалить счёт?" : "Вы точно хотите удалить вклад?", isPresented: $bankViewModel.showAlert, titleVisibility: .visible) {
+            Button(role: .destructive) {
+                bankViewModel.isDeletedAccount ? bankViewModel.deleteAccount() : bankViewModel.deleteDeposit()
+                if !bankViewModel.showErrorAlert {
+                    viewModel.menuScreen = .personalAccount
+                }
+            } label: {
+                Text("Да")
+                    .foregroundStyle(Color(.systemRed))
+            }
+            Button(role: .cancel) {
+                
+            } label: {
+                Text("Отменить")
+            }
+        }
+        .alert("Ошибка", isPresented: $bankViewModel.showErrorAlert) {
+            Button("OK") {}
+        } message: {
+            Text(bankViewModel.errorMessage)
         }
     }
     
@@ -150,7 +188,14 @@ struct MainView: View {
                     .frame(maxWidth: .infinity)
                 }
                 ForEach(banks, id:\.self) { bank in
-                    BankRow(bank: bank)
+                    BankRow(bank: bank,
+                            userRole: viewModel.actualyUser?.role ?? UserRole.client.rawValue,
+                            
+                            onClickPersonalAccount: {
+                                viewModel.selectedBank = bank
+                                viewModel.menuScreen = .personalAccount
+                    }
+                    )
                 }
             }
             .padding()

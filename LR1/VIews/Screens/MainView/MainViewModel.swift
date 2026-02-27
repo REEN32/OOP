@@ -3,6 +3,7 @@ import Combine
 class MainViewModel : ObservableObject {
     
     @Published private(set) var actualyUser: User? = UserManager.shared.currentUser
+    @Published var selectedBank: Bank? = nil
     @Published private(set) var errorMessage: String = ""
     @Published var showErrorAlert: Bool = false
     @Published var menuScreen: MainScreens = .none
