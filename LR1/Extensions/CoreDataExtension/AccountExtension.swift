@@ -11,4 +11,9 @@ extension Account: Accountable {
             $0.date ?? Date() > $1.date ?? Date()
         }
     }
+    
+    var isBlock: Bool {
+        get { isBlocked }
+        set { isBlocked = newValue }
+    }
 }

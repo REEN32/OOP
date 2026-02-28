@@ -1,7 +1,9 @@
 struct DepositRow: View {
     @ObservedObject var deposit: Deposit
+    let currentUser: User? = UserManager.shared.currentUser
     
     var onClickManageDeposit: () -> Void
+    var onClickDepositHistory: () -> Void
     
     var body: some View {
         VStack {
@@ -14,15 +16,31 @@ struct DepositRow: View {
                         .font(.system(size: 10, weight: .regular))
                     Text("Дата окончания: \(deposit.endDate?.formatted(.dateTime.day().month().year()) ?? "ErrorDate")")
                         .font(.system(size: 10, weight: .regular))
+                    Text(deposit.isBlocked ? "Заблокирован" : "Активен")
+                        .font(.system(size: 10, weight: .regular))
                 }
                 
                 Spacer()
                 
                 VStack {
-                    Button {
-                        onClickManageDeposit()
-                    } label: {
-                        Text("Управление вкладом")
+                    if let user = currentUser, user.role == UserRole.manager.rawValue {
+                        Button {
+                            onClickDepositHistory()
+                        } label: {
+                            Text("История вклада")
+                        }
+                        Button(role: .destructive) {
+                            BankManager.shared.blockUnblockAccout(deposit)
+                        } label: {
+                            Text(deposit.isBlocked ? "Разблокировать вклад" : "Заблокировать вклад")
+                                .foregroundStyle(.red)
+                        }
+                    } else {
+                        Button {
+                            onClickManageDeposit()
+                        } label: {
+                            Text("Управление вкладом")
+                        }
                     }
                 }
             }

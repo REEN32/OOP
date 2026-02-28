@@ -4,4 +4,5 @@ enum TransferExeption: Error {
     case unknownAccount
     case transferUncorrectValue
     case secondDeposit
+    case accoutBlocked
 }

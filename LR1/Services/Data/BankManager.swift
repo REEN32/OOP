@@ -32,6 +32,7 @@ class BankManager {
         account.balance = 100.0
         account.createdDate = Date()
         account.isOpen = true
+        account.isBlocked = false
         account.number = generateNumber()
         CoreDataManager.shared.save()
     }
@@ -47,6 +48,7 @@ class BankManager {
         deposit.interestRate = percent as NSDecimalNumber
         deposit.isOpen = true
         deposit.canDeposit = true
+        deposit.isBlocked = false
         deposit.number = generateNumber()
         deposit.lastPercentDate = Date()
         CoreDataManager.shared.save()
@@ -151,6 +153,7 @@ class BankManager {
                 throw TransferExeption.secondDeposit
             }
         }
+        guard from.isBlock == false else { throw TransferExeption.accoutBlocked }
         
         from.swiftBalance -= amount
         to.swiftBalance += amount
@@ -210,6 +213,14 @@ class BankManager {
             CoreDataManager.shared.save()
         } catch {
             print("Ошибка начисления процентов: \(error)")
+        }
+    }
+    
+    func blockUnblockAccout(_ account: Accountable) {
+        if account.isBlock {
+            account.isBlock = false
+        } else {
+            account.isBlock = true
         }
     }
 }

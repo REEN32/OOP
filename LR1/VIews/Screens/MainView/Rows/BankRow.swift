@@ -4,6 +4,7 @@ struct BankRow: View {
     let userRole: Int32
     
     var onClickPersonalAccount: () -> Void
+    var onViewAccounts: () -> Void
     
     var body: some View {
         VStack {
@@ -29,6 +30,14 @@ struct BankRow: View {
                             onClickPersonalAccount()
                         } label: {
                             Text("Личный кабинет")
+                        }
+                    }
+                    
+                    if userRole == UserRole.manager.rawValue {
+                        Button {
+                            onViewAccounts()
+                        } label: {
+                            Text("Просмотреть счета")
                         }
                     }
                 }

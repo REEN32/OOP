@@ -39,11 +39,13 @@ struct MainView: View {
                             EmptyView()
                         case .userList:
                             userListView()
-                        case .bankList:
-                            bankListView()
+                        case .bankList(let user):
+                            bankListView(user: user)
                         case .addBack:
                             AddBankWindow(onComplete: {
-                                viewModel.menuScreen = .bankList
+                                if let actualyUser = viewModel.actualyUser {
+                                    viewModel.menuScreen = .bankList(actualyUser)
+                                }
                             })
                         case .personalAccount:
                             if let bank = viewModel.selectedBank {
@@ -61,6 +63,10 @@ struct MainView: View {
                             }, onClickBack: {
                                 viewModel.menuScreen = .personalAccount
                             })
+                        case .userAccount(let user):
+                            if let bank = viewModel.selectedBank {
+                                UserBankAccountView(user: user, bank: bank, viewModel: viewModel)
+                            }
                         }
                     }
                 }
@@ -116,13 +122,25 @@ struct MainView: View {
         ScrollView {
             VStack {
                 ForEach(users, id:\.self) { user in
-                    if viewModel.actualyUser?.role ?? UserRole.client.rawValue <= user.role {
+                    if viewModel.actualyUser?.role == UserRole.admin.rawValue {
                         UserRow(user: user, actualyUserRole: viewModel.actualyUser?.role ?? 1) {
                             viewModel.deleteTapped(user)
                         } onChangeAccess: {
                             viewModel.changeAccessTapped(user)
                         } onChangeRole: { newRole in
                             viewModel.changeRoleTapped(user, role: newRole)
+                        } onShowAccounts: {
+                            viewModel.menuScreen = .bankList(user)
+                        }
+                    } else if (viewModel.actualyUser?.role ?? UserRole.client.rawValue) < user.role {
+                        UserRow(user: user, actualyUserRole: viewModel.actualyUser?.role ?? 1) {
+                            viewModel.deleteTapped(user)
+                        } onChangeAccess: {
+                            viewModel.changeAccessTapped(user)
+                        } onChangeRole: { newRole in
+                            viewModel.changeRoleTapped(user, role: newRole)
+                        } onShowAccounts: {
+                            viewModel.menuScreen = .bankList(user)
                         }
                     }
                 }
@@ -152,7 +170,9 @@ struct MainView: View {
             
             if userRole == UserRole.admin {
                 Button {
-                    viewModel.menuScreen = .bankList
+                    if let actualyUser = viewModel.actualyUser {
+                        viewModel.menuScreen = .bankList(actualyUser)
+                    }
                 } label: {
                     Text("Банки")
                         .font(.system(size: 10))
@@ -166,7 +186,9 @@ struct MainView: View {
             
         case UserRole.client:
             Button {
-                viewModel.menuScreen = .bankList
+                if let actualyUser = viewModel.actualyUser {
+                    viewModel.menuScreen = .bankList(actualyUser)
+                }
             } label: {
                 Text("Банки")
                     .font(.system(size: 10))
@@ -176,7 +198,7 @@ struct MainView: View {
     }
     
     @ViewBuilder
-    private func bankListView() -> some View {
+    private func bankListView(user: User) -> some View {
         ScrollView {
             VStack {
                 if UserManager.shared.currentUser?.role == UserRole.admin.rawValue {
@@ -190,11 +212,14 @@ struct MainView: View {
                 ForEach(banks, id:\.self) { bank in
                     BankRow(bank: bank,
                             userRole: viewModel.actualyUser?.role ?? UserRole.client.rawValue,
-                            
                             onClickPersonalAccount: {
                                 viewModel.selectedBank = bank
                                 viewModel.menuScreen = .personalAccount
-                    }
+                            },
+                            onViewAccounts: {
+                                viewModel.selectedBank = bank
+                                viewModel.menuScreen = .userAccount(user)
+                            }
                     )
                 }
             }

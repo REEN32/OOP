@@ -71,7 +71,7 @@ struct PersonalBankAccauntWindow: View {
                         AccoutRow(account: account,
                                   onClickManageAccount: {
                             viewModel.menuScreen = .accountManagement(account)
-                        })
+                        }, onClickAccoutHistory: { })
                     }
                 }
             }
@@ -99,7 +99,7 @@ struct PersonalBankAccauntWindow: View {
                     ForEach(deposits, id:\.self) { deposit in
                         DepositRow(deposit: deposit, onClickManageDeposit: {
                             viewModel.menuScreen = .depositManagement(deposit)
-                        })
+                        }, onClickDepositHistory: {})
                     }
                 }
             }

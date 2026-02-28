@@ -5,6 +5,7 @@ struct UserRow: View {
     var onDelete: () -> Void
     var onChangeAccess: () -> Void
     var onChangeRole: (Int32) -> Void
+    var onShowAccounts: () -> Void
     
     @State private var newRole: Int32? = nil
     @State private var showDialog: Bool = false
@@ -56,6 +57,13 @@ struct UserRow: View {
                             onChangeAccess()
                         } label: {
                             Text("Изменить доступ")
+                                .font(.system(size: 16))
+                        }
+                        
+                        Button {
+                            onShowAccounts()
+                        } label: {
+                            Text("История счетов")
                                 .font(.system(size: 16))
                         }
                     }

@@ -95,6 +95,9 @@ class BankViewModel: ObservableObject {
         } catch TransferExeption.secondDeposit {
             errorMessage = "Невозможно повторно пополнить вклад"
             showErrorAlert = true
+        } catch TransferExeption.accoutBlocked {
+            errorMessage = "Аккаунт заблокирован, перевод невозможен"
+            showErrorAlert = true
         } catch {
             errorMessage = "Неизвесная ошибка"
             showErrorAlert = true
