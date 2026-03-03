@@ -25,6 +25,15 @@ class CoreDataManager {
             }
         }
     }
+    
+    func findObject(by uriString: String) -> NSManagedObject? {
+        guard let url = URL(string: uriString),
+              let objectID = persistentContainer.persistentStoreCoordinator.managedObjectID(forURIRepresentation: url) else {
+            return nil
+        }
+        
+        return try? context.existingObject(with: objectID)
+    }
       
     //===================================================================
     
@@ -39,6 +48,27 @@ class CoreDataManager {
         } catch {
             print(error)
         }
+    }
+    
+    func clearDatabase() {
+        let entities = persistentContainer.managedObjectModel.entities
+        
+        for entity in entities {
+            guard let entityName = entity.name else { continue }
+            let fetchRequest = NSFetchRequest<NSFetchRequestResult>(entityName: entityName)
+            let deleteRequest = NSBatchDeleteRequest(fetchRequest: fetchRequest)
+            
+            do {
+                try context.execute(deleteRequest)
+            } catch {
+                print("Ошибка при очистке сущности \(entityName): \(error)")
+            }
+        }
+        
+        // После массового удаления нужно сохранить контекст и сбросить его,
+        // чтобы UI узнал об изменениях
+        save()
+        context.reset()
     }
     //===================================================================
 }

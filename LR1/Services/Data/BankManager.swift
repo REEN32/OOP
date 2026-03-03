@@ -64,18 +64,6 @@ class BankManager {
         CoreDataManager.shared.save()
     }
     
-//    func deleteDeposits() {
-//        let request: NSFetchRequest<Deposit> = Deposit.fetchRequest()
-//        do {
-//            let deposits = try context.fetch(request)
-//            deposits.forEach { context.delete($0) }
-//            CoreDataManager.shared.save()
-//            print("Пиздато")
-//        } catch {
-//            print("Хуйня")
-//        }
-//    }
-    
     private func generateNumber() -> String {
         var isUnique: Bool = false
         var number: String = ""
@@ -173,6 +161,24 @@ class BankManager {
         CoreDataManager.shared.save()
     }
     
+    func transferSalary(to: Accountable, salary: Decimal) throws {
+        guard salary > 0 else { throw TransferExeption.transferUncorrectValue }
+        if let _ = to as? Deposit {
+            throw TransferExeption.depositExeption
+        }
+        to.swiftBalance += salary
+        
+        let newTransfer = Transaction(context: context)
+        newTransfer.id = UUID()
+        newTransfer.date = Date()
+        newTransfer.amount = salary as NSDecimalNumber
+        newTransfer.category = "Зарплата"
+    
+        if let toAcc = to as? Account { newTransfer.toAccount = toAcc }
+        
+        CoreDataManager.shared.save()
+    }
+    
     private func depositPercent(_ deposit: Deposit) {
         let lastDate = deposit.lastPercentDate ?? Date()
         let currentDate = Date()
@@ -222,5 +228,11 @@ class BankManager {
         } else {
             account.isBlock = true
         }
+        
+        CoreDataManager.shared.save()
+        
+        LogManager.shared.logAccountBlockStatus(
+                account: account
+            )
     }
 }

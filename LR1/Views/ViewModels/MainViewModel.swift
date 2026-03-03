@@ -21,6 +21,10 @@ class MainViewModel : ObservableObject {
     func changeAccessTapped(_ user: User) {
         do {
            try UserManager.shared.changeAccess(user)
+                    LogManager.shared.logAccessChange(
+                        targetUser: user
+                    )
+            
         } catch UserListExeption.changeAdmin {
             showError("Нельзя изменять администратора")
         } catch UserListExeption.noAccessToChange {
@@ -46,5 +50,9 @@ class MainViewModel : ObservableObject {
     private func showError(_ text: String) {
         self.errorMessage = text
         showErrorAlert = true
+    }
+    
+    func getUserWithoutCompany(users: [User]) -> [User] {
+        return users.filter { $0.company == nil && $0.role == UserRole.client.rawValue }
     }
 }

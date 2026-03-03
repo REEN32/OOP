@@ -8,7 +8,7 @@ struct PersonalBankAccauntWindow: View {
     @State private var bankScreen: BankScreens = .account
     @State private var monthCount: Int = 0
     @State private var percent: Decimal = 0.0
-    @State var showSelectDepositAlert: Bool = false
+    @State private var showSelectDepositAlert: Bool = false
     
     var body: some View {
         ZStack {

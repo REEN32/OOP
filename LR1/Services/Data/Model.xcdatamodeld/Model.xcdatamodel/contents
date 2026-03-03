@@ -10,7 +10,17 @@
         <relationship name="bank" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Bank" inverseName="accounts" inverseEntity="Bank"/>
         <relationship name="incomingTransactions" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="Transaction" inverseName="toAccount" inverseEntity="Transaction"/>
         <relationship name="outgoingTransactions" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="Transaction" inverseName="fromAccount" inverseEntity="Transaction"/>
-        <relationship name="owner" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="User"/>
+        <relationship name="owner" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="User" inverseName="accounts" inverseEntity="User"/>
+    </entity>
+    <entity name="ActionLog" representedClassName="ActionLog" syncable="YES" codeGenerationType="class">
+        <attribute name="actionType" optional="YES" attributeType="String"/>
+        <attribute name="amount" optional="YES" attributeType="Decimal" defaultValueString="0.0"/>
+        <attribute name="date" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="details" optional="YES" attributeType="String"/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="initiar" optional="YES" attributeType="String"/>
+        <attribute name="source" optional="YES" attributeType="String"/>
+        <attribute name="target" optional="YES" attributeType="String"/>
     </entity>
     <entity name="Bank" representedClassName="Bank" syncable="YES" codeGenerationType="class">
         <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
@@ -21,12 +31,10 @@
     <entity name="Company" representedClassName="Company" syncable="YES" codeGenerationType="class">
         <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
         <attribute name="name" optional="YES" attributeType="String"/>
-        <attribute name="salary" optional="YES" attributeType="Decimal" defaultValueString="0.0"/>
-        <relationship name="employers" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="User"/>
+        <relationship name="employers" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="User" inverseName="company" inverseEntity="User"/>
+        <relationship name="salaryRequests" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="SalaryRequest" inverseName="company" inverseEntity="SalaryRequest"/>
     </entity>
     <entity name="Deposit" representedClassName="Deposit" syncable="YES" codeGenerationType="class">
-        <attribute name="attribute" optional="YES"/>
-        <attribute name="attribute1" optional="YES"/>
         <attribute name="balance" optional="YES" attributeType="Decimal" defaultValueString="0.0"/>
         <attribute name="canDeposit" optional="YES" attributeType="Boolean" usesScalarValueType="YES"/>
         <attribute name="endDate" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
@@ -40,7 +48,15 @@
         <relationship name="bank" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Bank" inverseName="deposits" inverseEntity="Bank"/>
         <relationship name="incomingTransactions" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="Transaction" inverseName="fromDeposit" inverseEntity="Transaction"/>
         <relationship name="outgoingTransactions" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="Transaction" inverseName="toDeposit" inverseEntity="Transaction"/>
-        <relationship name="owner" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="User"/>
+        <relationship name="owner" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="User" inverseName="deposits" inverseEntity="User"/>
+    </entity>
+    <entity name="SalaryRequest" representedClassName="SalaryRequest" syncable="YES" codeGenerationType="class">
+        <attribute name="date" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="salary" optional="YES" attributeType="Decimal" defaultValueString="0.0"/>
+        <attribute name="status" optional="YES" attributeType="String"/>
+        <relationship name="client" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="User" inverseName="salaryRequest" inverseEntity="User"/>
+        <relationship name="company" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Company" inverseName="salaryRequests" inverseEntity="Company"/>
     </entity>
     <entity name="Transaction" representedClassName="Transaction" syncable="YES" codeGenerationType="class">
         <attribute name="amount" optional="YES" attributeType="Decimal" defaultValueString="0.0"/>
@@ -58,7 +74,13 @@
         <attribute name="isApproved" optional="YES" attributeType="Boolean" usesScalarValueType="YES"/>
         <attribute name="lastName" optional="YES" attributeType="String"/>
         <attribute name="login" optional="YES" attributeType="String"/>
+        <attribute name="newNotification" optional="YES" attributeType="Boolean" usesScalarValueType="YES"/>
         <attribute name="password" optional="YES" attributeType="String"/>
         <attribute name="role" optional="YES" attributeType="Integer 32" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="salary" optional="YES" attributeType="Decimal" defaultValueString="0.0"/>
+        <relationship name="accounts" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="Account" inverseName="owner" inverseEntity="Account"/>
+        <relationship name="company" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Company" inverseName="employers" inverseEntity="Company"/>
+        <relationship name="deposits" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="Deposit" inverseName="owner" inverseEntity="Deposit"/>
+        <relationship name="salaryRequest" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="SalaryRequest" inverseName="client" inverseEntity="SalaryRequest"/>
     </entity>
 </model>

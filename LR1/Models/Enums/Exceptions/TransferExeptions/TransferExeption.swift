@@ -5,4 +5,5 @@ enum TransferExeption: Error {
     case transferUncorrectValue
     case secondDeposit
     case accoutBlocked
+    case depositExeption
 }

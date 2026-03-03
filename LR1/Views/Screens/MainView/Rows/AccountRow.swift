@@ -23,12 +23,14 @@ struct AccoutRow: View {
                             onClickAccoutHistory()
                         } label: {
                             Text("История счёта")
+                                .frame(maxWidth: 130)
                         }
                         Button(role: .destructive) {
                             BankManager.shared.blockUnblockAccout(account)
                         } label: {
                             Text(account.isBlocked ? "Разблокировать счёт" : "Заблокировать счёт")
                                 .foregroundStyle(.red)
+                                .frame(maxWidth: 130)
                         }
                     } else {
                         Button {

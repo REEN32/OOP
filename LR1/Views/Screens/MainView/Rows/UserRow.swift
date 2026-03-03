@@ -58,6 +58,7 @@ struct UserRow: View {
                         } label: {
                             Text("Изменить доступ")
                                 .font(.system(size: 16))
+                                .frame(maxWidth: 160)
                         }
                         
                         Button {
@@ -65,6 +66,7 @@ struct UserRow: View {
                         } label: {
                             Text("История счетов")
                                 .font(.system(size: 16))
+                                .frame(maxWidth: 160)
                         }
                     }
                 }

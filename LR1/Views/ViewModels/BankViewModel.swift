@@ -27,6 +27,8 @@ class BankViewModel: ObservableObject {
             return
         }
         BankManager.shared.openAccount(for: user, in: bank)
+        
+        LogManager.shared.logAccountOpening(user: user, bank: bank)
     }
     
     func openDeposit(for user: User?, in bank: Bank?, month: Int, percent: Decimal) {
@@ -36,6 +38,8 @@ class BankViewModel: ObservableObject {
             return
         }
         BankManager.shared.openDeposit(for: user, in: bank, month: month, percent: percent)
+        
+        LogManager.shared.logDepositOpening(user: user, bank: bank)
     }
     
     func confirmDeleteAccount(_ account: Account) {
@@ -82,6 +86,12 @@ class BankViewModel: ObservableObject {
         do {
             let receiver = try BankManager.shared.findAnyAccount(byNumber: number)
             try BankManager.shared.transferBalance(from: from, to: receiver, amount: amount)
+            
+            LogManager.shared.logTransfer(
+                        from: from,
+                        to: receiver,
+                        amount: amount)
+            
             showSuccessAlert = true
         } catch TransferExeption.lackOfMoney {
             errorMessage = "Недостаточно средств для перевода"
@@ -97,6 +107,23 @@ class BankViewModel: ObservableObject {
             showErrorAlert = true
         } catch TransferExeption.accoutBlocked {
             errorMessage = "Аккаунт заблокирован, перевод невозможен"
+            showErrorAlert = true
+        } catch {
+            errorMessage = "Неизвесная ошибка"
+            showErrorAlert = true
+        }
+    }
+    
+    func transferSalary(toNumber number: String, salary: Decimal) {
+        do {
+            let receiver = try BankManager.shared.findAnyAccount(byNumber: number)
+            try BankManager.shared.transferSalary(to: receiver, salary: salary)
+            showSuccessAlert = true
+        } catch TransferExeption.transferUncorrectValue {
+            errorMessage = "Некорректная сумма перевода"
+            showErrorAlert = true
+        } catch TransferExeption.depositExeption {
+            errorMessage = "Невозможно пополнить депозитный счёт"
             showErrorAlert = true
         } catch {
             errorMessage = "Неизвесная ошибка"
